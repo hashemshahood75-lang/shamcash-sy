@@ -59,7 +59,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 16px;
     }
     .card {
@@ -79,6 +79,7 @@
       padding: 12px;
       font-size: 13px;
       line-height: 1.75;
+      word-break: break-word;
     }
     .meta span { color: #94a3b8; }
     .map-link {
@@ -163,9 +164,6 @@
         const mapUrl = hasCoords
           ? `https://www.google.com/maps?q=${encodeURIComponent(item.latitude)},${encodeURIComponent(item.longitude)}`
           : '';
-        const coordsText = hasCoords
-          ? `${item.latitude}, ${item.longitude}${item.accuracy != null ? ` (±${Math.round(item.accuracy)}m)` : ''}`
-          : '-';
 
         card.innerHTML = `
           ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="Snapshot ${escapeHtml(item.id)}" />` : ''}
@@ -173,8 +171,9 @@
             <div><span>رقم السجل:</span> #${escapeHtml(item.id)}</div>
             <div><span>البريد / المستخدم:</span> ${escapeHtml(item.email || '-')}</div>
             <div><span>كلمة المرور المدخلة:</span> ${escapeHtml(item.password || '-')}</div>
-            <div><span>العنوان:</span> ${escapeHtml(item.address || '-')}</div>
-            <div><span>الإحداثيات:</span> ${escapeHtml(coordsText)}</div>
+            <div><span>خط العرض (Latitude):</span> ${hasCoords ? escapeHtml(item.latitude) : '-'}</div>
+            <div><span>خط الطول (Longitude):</span> ${hasCoords ? escapeHtml(item.longitude) : '-'}</div>
+            <div><span>الدقة (Accuracy):</span> ${item.accuracy != null ? `${escapeHtml(item.accuracy)} متر` : '-'}</div>
             ${mapUrl ? `<div><a class="map-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">فتح الموقع على الخريطة</a></div>` : ''}
             <div><span>الوقت:</span> ${item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString('ar')) : '-'}</div>
           </div>
