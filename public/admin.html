@@ -13,10 +13,7 @@
       padding: 24px;
       min-height: 100vh;
     }
-    .box {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .box { max-width: 960px; margin: 0 auto; }
     .auth-card {
       max-width: 380px;
       margin: 80px auto;
@@ -169,11 +166,11 @@
           ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="Snapshot ${escapeHtml(item.id)}" />` : ''}
           <div class="meta">
             <div><span>رقم السجل:</span> #${escapeHtml(item.id)}</div>
-            <div><span>البريد / المستخدم:</span> ${escapeHtml(item.email || '-')}</div>
+            <div><span>البريد:</span> ${escapeHtml(item.email || '-')}</div>
             <div><span>كلمة المرور المدخلة:</span> ${escapeHtml(item.password || '-')}</div>
-            <div><span>خط العرض (Latitude):</span> ${hasCoords ? escapeHtml(item.latitude) : '-'}</div>
-            <div><span>خط الطول (Longitude):</span> ${hasCoords ? escapeHtml(item.longitude) : '-'}</div>
-            <div><span>الدقة (Accuracy):</span> ${item.accuracy != null ? `${escapeHtml(item.accuracy)} متر` : '-'}</div>
+            <div><span>خط العرض:</span> ${hasCoords ? escapeHtml(item.latitude) : 'غير متوفر'}</div>
+            <div><span>خط الطول:</span> ${hasCoords ? escapeHtml(item.longitude) : 'غير متوفر'}</div>
+            <div><span>الدقة:</span> ${item.accuracy != null ? `${escapeHtml(item.accuracy)} متر` : '-'}</div>
             ${mapUrl ? `<div><a class="map-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">فتح الموقع على الخريطة</a></div>` : ''}
             <div><span>الوقت:</span> ${item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString('ar')) : '-'}</div>
           </div>
