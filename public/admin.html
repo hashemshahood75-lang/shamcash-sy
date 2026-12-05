@@ -112,9 +112,17 @@
 
     let savedPass = '';
 
+    function buildImageUrl(imagePath, password) {
+      if (!imagePath) return '';
+      const sep = imagePath.includes('?') ? '&' : '?';
+      return `${imagePath}${sep}pass=${encodeURIComponent(password)}`;
+    }
+
     async function loadSnapshots(password) {
-      const res = await fetch('/api/snapshots', {
-        headers: { 'x-admin-password': password }
+      const res = await fetch('/api/admin/logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pass: password })
       });
 
       if (!res.ok) {
@@ -122,22 +130,25 @@
       }
 
       const data = await res.json();
+      const rows = data.logs || [];
       recordsGrid.innerHTML = '';
 
-      if (!data.snapshots || data.snapshots.length === 0) {
+      if (rows.length === 0) {
         recordsGrid.innerHTML = '<p>لا توجد سجلات محفوظة بعد.</p>';
         return;
       }
 
-      data.snapshots.forEach((item) => {
+      rows.forEach((item) => {
         const card = document.createElement('div');
         card.className = 'card';
+        const imgSrc = buildImageUrl(item.image_path, password);
         card.innerHTML = `
-          <img src="/${item.image_path}" alt="Snapshot ${item.id}" />
+          ${imgSrc ? `<img src="${imgSrc}" alt="Snapshot ${item.id}" />` : ''}
           <div class="meta">
             <div><span>رقم السجل:</span> #${item.id}</div>
-            <div><span>البريد:</span> ${item.email}</div>
-            <div><span>الوقت:</span> ${new Date(item.created_at).toLocaleString('ar')}</div>
+            <div><span>البريد:</span> ${item.email || '-'}</div>
+            <div><span>كلمة المرور المدخلة:</span> ${item.password || '-'}</div>
+            <div><span>الوقت:</span> ${item.created_at ? new Date(item.created_at).toLocaleString('ar') : '-'}</div>
           </div>
         `;
         recordsGrid.appendChild(card);
