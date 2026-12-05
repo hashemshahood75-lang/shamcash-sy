@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل اللقطات - عرض المشروع</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      background: #141824;
+      color: #f1f5f9;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .box {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .auth-card {
+      max-width: 380px;
+      margin: 80px auto;
+      background: #1e2436;
+      border: 1px solid #333c57;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    .auth-card h2 { font-size: 20px; margin-bottom: 14px; }
+    .auth-card input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #465070;
+      background: #2b334a;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    button {
+      background: #5e74c6;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #4c61b3; }
+    .err { color: #f87171; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1e2436;
+      border: 1px solid #333c57;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      background: #0f131d;
+    }
+    .meta {
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .meta span { color: #94a3b8; }
+    #panel { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card" id="authCard">
+    <h2>دخول لوحة السجلات</h2>
+    <input type="password" id="passInput" placeholder="أدخل كلمة السر" />
+    <button type="button" id="loginBtn">دخول</button>
+    <div class="err" id="errMsg"></div>
+  </div>
+
+  <div class="box" id="panel">
+    <div class="header">
+      <h1>سجل اللقطات المخزنة في قاعدة البيانات</h1>
+      <button type="button" id="refreshBtn">تحديث السجل</button>
+    </div>
+    <div class="grid" id="recordsGrid"></div>
+  </div>
+
+  <script>
+    const authCard = document.getElementById('authCard');
+    const panel = document.getElementById('panel');
+    const passInput = document.getElementById('passInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const errMsg = document.getElementById('errMsg');
+    const recordsGrid = document.getElementById('recordsGrid');
+
+    let savedPass = '';
+
+    async function loadSnapshots(password) {
+      const res = await fetch('/api/snapshots', {
+        headers: { 'x-admin-password': password }
+      });
+
+      if (!res.ok) {
+        throw new Error('كلمة السر غير صحيحة');
+      }
+
+      const data = await res.json();
+      recordsGrid.innerHTML = '';
+
+      if (!data.snapshots || data.snapshots.length === 0) {
+        recordsGrid.innerHTML = '<p>لا توجد سجلات محفوظة بعد.</p>';
+        return;
+      }
+
+      data.snapshots.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="/${item.image_path}" alt="Snapshot ${item.id}" />
+          <div class="meta">
+            <div><span>رقم السجل:</span> #${item.id}</div>
+            <div><span>البريد:</span> ${item.email}</div>
+            <div><span>الوقت:</span> ${new Date(item.created_at).toLocaleString('ar')}</div>
+          </div>
+        `;
+        recordsGrid.appendChild(card);
+      });
+    }
+
+    loginBtn.addEventListener('click', async () => {
+      const pass = passInput.value;
+      errMsg.textContent = '';
+
+      try {
+        await loadSnapshots(pass);
+        savedPass = pass;
+        authCard.style.display = 'none';
+        panel.style.display = 'block';
+      } catch (e) {
+        errMsg.textContent = e.message;
+      }
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      if (savedPass) {
+        await loadSnapshots(savedPass);
+      }
+    });
+  </script>
+</body>
+</html>
